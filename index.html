@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SJGC Prayer Focus Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #14142a;
+  color: #dde0f0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Top bar ─────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #08081a; padding: 11px 20px;
+  border-bottom: 2px solid #B8860B;
+  flex-shrink: 0; gap: 12px;
+}
+.topbar-title { font-size: 15px; font-weight: 700; color: #f0c040; }
+.topbar-right  { display: flex; align-items: center; gap: 10px; }
+
+.btn {
+  border: none; border-radius: 6px;
+  font: 600 13px/1 'Poppins', sans-serif;
+  cursor: pointer; padding: 9px 18px;
+  transition: background 0.15s;
+}
+.btn-gold  { background: #B8860B; color: #fff; }
+.btn-gold:hover  { background: #d09a12; }
+.btn-ghost { background: #2a2a4a; color: #aac; }
+.btn-ghost:hover { background: #3a3a5a; }
+
+/* ── Layout ──────────────────────────────────────── */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ── Form panel ──────────────────────────────────── */
+.form-panel {
+  width: 350px; flex-shrink: 0;
+  background: #0f0f28;
+  border-right: 1px solid #252545;
+  overflow-y: auto;
+  padding: 14px 14px 28px;
+}
+.sec-head {
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: #B8860B; margin: 16px 0 8px;
+}
+.sec-head:first-child { margin-top: 0; }
+
+.field-label {
+  font-size: 11px; color: #8888aa; margin-bottom: 3px;
+}
+
+input[type="text"], textarea {
+  width: 100%;
+  background: #1c1c3a; border: 1px solid #303060;
+  color: #dde0f0; padding: 7px 9px; border-radius: 5px;
+  font: 12px/1.5 'Poppins', sans-serif;
+  resize: vertical; outline: none;
+  transition: border-color 0.15s;
+  display: block;
+}
+input[type="text"]:focus, textarea:focus { border-color: #B8860B; }
+input[type="text"] { margin-bottom: 9px; }
+textarea { min-height: 64px; }
+
+/* ── Bullet entry row ────────────────────────────── */
+.bullet-entry { margin-bottom: 10px; }
+.bullet-entry-head {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+.btn-remove {
+  font: 600 10px/1 'Poppins', sans-serif;
+  background: none; border: 1px solid #4a2a2a;
+  color: #c06060; border-radius: 4px;
+  padding: 3px 7px; cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  flex-shrink: 0;
+}
+.btn-remove:hover { background: #4a1a1a; color: #ff8888; }
+
+.btn-add {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 6px;
+  font: 600 11px/1 'Poppins', sans-serif;
+  background: #1c1c3a; border: 1px dashed #404070;
+  color: #8888cc; border-radius: 5px;
+  padding: 7px 12px; cursor: pointer; width: 100%;
+  justify-content: center;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-add:hover { border-color: #B8860B; color: #d0a030; }
+
+/* ── Markup guide ────────────────────────────────── */
+.markup-guide {
+  background: #14143a; border: 1px solid #2a2a5a;
+  border-radius: 6px; padding: 10px 12px;
+  margin: 6px 0 4px;
+}
+.markup-guide-title {
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: #6666aa; margin-bottom: 7px;
+}
+.markup-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; margin-bottom: 5px; color: #9090bb;
+}
+.markup-row:last-child { margin-bottom: 0; }
+.markup-code {
+  font-family: monospace; font-size: 11px;
+  background: #0a0a22; border: 1px solid #303050;
+  color: #d0c060; padding: 1px 5px; border-radius: 3px;
+  white-space: nowrap;
+}
+.markup-result { color: #ccd; }
+.markup-result strong { color: #eee; }
+.markup-result em { color: #cce; font-style: italic; }
+.markup-arrow { color: #555; font-size: 10px; }
+
+/* ── Font controls ───────────────────────────────── */
+.auto-row {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; margin-bottom: 7px;
+}
+input[type="checkbox"] { accent-color: #B8860B; width: 14px; height: 14px; cursor: pointer; }
+.font-row { display: flex; align-items: center; gap: 8px; }
+.font-row span { font-size: 11px; color: #8888aa; white-space: nowrap; }
+input[type="range"] { flex: 1; accent-color: #B8860B; cursor: pointer; }
+.font-val {
+  background: #1c1c3a; border: 1px solid #303060;
+  color: #dde0f0; padding: 4px 7px; border-radius: 4px;
+  font: 12px 'Poppins', sans-serif; width: 58px; text-align: center;
+}
+
+/* ── Preview panel ───────────────────────────────── */
+.preview-panel {
+  flex: 1; background: #0a0a1e;
+  display: flex; align-items: center; justify-content: center;
+  padding: 28px; overflow: hidden;
+}
+.slide-scaler { position: relative; }
+
+/* ── The slide (960×540 internal units) ──────────── */
+.slide {
+  width: 960px; height: 540px;
+  background: #F5F2ED;
+  position: relative;
+  font-family: 'Poppins', sans-serif;
+  transform-origin: top left;
+  overflow: hidden;
+  box-shadow: 0 10px 50px rgba(0,0,0,.7);
+}
+.slide::before {
+  content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.07) 0, transparent 22px),
+    linear-gradient(to right,  rgba(0,0,0,.07) 0, transparent 22px);
+}
+.slide-header {
+  position: absolute; top: 0; left: 0; right: 0; height: 70px;
+  background: #000; display: flex; align-items: center; justify-content: center; z-index: 2;
+}
+.slide-header-title { font: 700 italic 46px/1 'Poppins', sans-serif; color: rgb(255,209,0); }
+.slide-stripe { position: absolute; top: 70px; left: 0; right: 0; height: 5px; background: #B8860B; z-index: 2; }
+.slide-sec-title {
+  position: absolute; top: 91px; left: 0; right: 0;
+  text-align: center; font: 700 17px/1 'Poppins', sans-serif;
+  color: #2B2B2B; z-index: 2;
+}
+.slide-rule { position: absolute; top: 115px; left: 40px; right: 40px; height: 1.8px; background: #B8860B; z-index: 2; }
+.slide-content {
+  position: absolute; top: 127px; bottom: 20px;
+  left: 40px; right: 40px; display: flex; z-index: 2;
+}
+.slide-col { flex: 1; overflow: hidden; color: #2B2B2B; font-family: 'Poppins', sans-serif; }
+.slide-divider { width: 1.5px; background: #B8860B; margin: 6px 14.25px; flex-shrink: 0; }
+
+/* ── Print ───────────────────────────────────────── */
+@media print {
+  @page { size: 13.333in 7.5in; margin: 0; }
+  html, body { background: #F5F2ED !important; overflow: visible !important; height: auto !important; display: block !important; }
+  .topbar, .form-panel, .pdf-tip { display: none !important; }
+  .main   { display: block !important; overflow: visible !important; }
+  .preview-panel { display: block !important; background: #F5F2ED !important; padding: 0 !important; overflow: visible !important; }
+  .slide-scaler { display: block !important; }
+  .slide { transform: scale(1.3333) !important; transform-origin: top left !important; box-shadow: none !important; }
+}
+
+/* ── PDF tip overlay ─────────────────────────────── */
+.pdf-tip {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  display: none; align-items: center; justify-content: center; z-index: 100;
+}
+.pdf-tip-box {
+  background: #11112a; border: 1px solid #B8860B;
+  border-radius: 10px; padding: 28px 32px; max-width: 420px; text-align: center;
+}
+.pdf-tip-box h2 { color: #f0c040; margin-bottom: 14px; font-size: 17px; }
+.pdf-tip-box ol { text-align: left; font-size: 13px; line-height: 1.8; color: #bbc; padding-left: 18px; }
+.pdf-tip-box .tip-btns { margin-top: 20px; display: flex; gap: 10px; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <span class="topbar-title">⛪ SJGC Prayer Focus Generator</span>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="clearAll()">Clear all</button>
+    <button class="btn btn-gold"  onclick="showPdfTip()">⬇ Save as PDF</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Form panel -->
+  <aside class="form-panel">
+
+    <div class="sec-head">Slide Title</div>
+    <input type="text" id="secTitle" value="This Week's Prayer Points" oninput="render()">
+
+    <div class="sec-head">Text Formatting</div>
+    <div class="markup-guide">
+      <div class="markup-guide-title">Markup guide</div>
+      <div class="markup-row">
+        <span class="markup-code">*word*</span>
+        <span class="markup-arrow">→</span>
+        <span class="markup-result"><strong>bold word</strong></span>
+      </div>
+      <div class="markup-row">
+        <span class="markup-code">_word_</span>
+        <span class="markup-arrow">→</span>
+        <span class="markup-result"><em>italic word</em></span>
+      </div>
+      <div class="markup-row">
+        <span class="markup-code">*_word_*</span>
+        <span class="markup-arrow">→</span>
+        <span class="markup-result"><strong><em>bold italic</em></strong></span>
+      </div>
+    </div>
+
+    <div class="sec-head">Font Size</div>
+    <div class="auto-row">
+      <input type="checkbox" id="autoFit" checked onchange="onAutoToggle()">
+      <span>Auto-fit to content</span>
+    </div>
+    <div class="font-row">
+      <span>Size</span>
+      <input type="range" id="fontRange" min="12" max="19" step="0.5" value="19" disabled oninput="onSlider()">
+      <span class="font-val" id="fontVal">auto</span>
+    </div>
+
+    <div class="sec-head">Left Column</div>
+    <div id="leftInputs"></div>
+    <button class="btn-add" onclick="addBullet('left')">＋ Add prayer point</button>
+
+    <div class="sec-head">Right Column</div>
+    <div id="rightInputs"></div>
+    <button class="btn-add" onclick="addBullet('right')">＋ Add prayer point</button>
+
+  </aside>
+
+  <!-- Preview -->
+  <main class="preview-panel" id="previewPanel">
+    <div class="slide-scaler" id="slideScaler">
+      <div class="slide" id="slide">
+        <div class="slide-header">
+          <span class="slide-header-title">Prayer focus</span>
+        </div>
+        <div class="slide-stripe"></div>
+        <div class="slide-sec-title" id="prevTitle">This Week's Prayer Points</div>
+        <div class="slide-rule"></div>
+        <div class="slide-content">
+          <div class="slide-col" id="colLeft"></div>
+          <div class="slide-divider"></div>
+          <div class="slide-col" id="colRight"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PDF tip -->
+<div class="pdf-tip" id="pdfTip">
+  <div class="pdf-tip-box">
+    <h2>Saving as PDF</h2>
+    <ol>
+      <li>Set <strong>Destination → Save as PDF</strong></li>
+      <li>Set <strong>More settings → Margins → None</strong></li>
+      <li>Tick <strong>Background graphics</strong></li>
+      <li>Click <strong>Save</strong></li>
+    </ol>
+    <p style="font-size:11px;color:#6a6a90;margin-top:12px;">
+      Page size is already set to the correct 16:9 — no need to change paper size.
+    </p>
+    <div class="tip-btns">
+      <button class="btn btn-ghost" onclick="hidePdfTip()">Cancel</button>
+      <button class="btn btn-gold"  onclick="doPrint()">Open Print Dialog</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State: arrays of bullet text strings ──────────────────────
+let leftBullets  = [];
+let rightBullets = [];
+
+// ── Markup parser ─────────────────────────────────────────────
+// Supports *bold*, _italic_, *_bold-italic_*, _*bold-italic*_
+function toHtml(raw) {
+  return raw
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    // bold-italic combos first
+    .replace(/\*_([^*_\n]+)_\*/g,  '<strong><em>$1</em></strong>')
+    .replace(/_\*([^*_\n]+)\*_/g,  '<strong><em>$1</em></strong>')
+    // then single
+    .replace(/\*([^*\n]+)\*/g,     '<strong>$1</strong>')
+    .replace(/_([^_\n]+)_/g,       '<em>$1</em>');
+}
+
+// ── Bullet HTML for the slide ─────────────────────────────────
+function bulletHtml(text, fs) {
+  if (!text.trim()) return '';
+  const gap   = Math.round(fs * 0.9);
+  const after = Math.round(fs * 0.58);
+  return `<div style="display:flex;font-size:${fs}px;line-height:1.37;margin-bottom:${after}px">`
+       + `<span style="color:#B8860B;flex-shrink:0;min-width:${gap}px">◆&nbsp;</span>`
+       + `<span>${toHtml(text)}</span></div>`;
+}
+
+// ── Render slide columns at given font size ───────────────────
+function trySize(fs) {
+  const L = document.getElementById('colLeft');
+  const R = document.getElementById('colRight');
+  L.innerHTML = leftBullets.map(t => bulletHtml(t, fs)).join('');
+  R.innerHTML = rightBullets.map(t => bulletHtml(t, fs)).join('');
+  L.getBoundingClientRect(); // force reflow
+  return L.scrollHeight <= L.clientHeight + 2
+      && R.scrollHeight <= R.clientHeight + 2;
+}
+
+function autoFit() {
+  for (let fs = 19; fs >= 12; fs -= 0.5) {
+    if (trySize(fs)) return fs;
+  }
+  trySize(12);
+  return 12;
+}
+
+function render() {
+  document.getElementById('prevTitle').textContent =
+    document.getElementById('secTitle').value.trim() || "This Week's Prayer Points";
+
+  const isAuto = document.getElementById('autoFit').checked;
+  let fs;
+  if (isAuto) {
+    fs = autoFit();
+    document.getElementById('fontVal').textContent = fs + 'pt';
+    document.getElementById('fontRange').value     = fs;
+  } else {
+    fs = parseFloat(document.getElementById('fontRange').value);
+    trySize(fs);
+    document.getElementById('fontVal').textContent = fs + 'pt';
+  }
+}
+
+// ── Build the input form for one column ───────────────────────
+function renderInputs(side) {
+  const arr       = side === 'left' ? leftBullets : rightBullets;
+  const container = document.getElementById(side === 'left' ? 'leftInputs' : 'rightInputs');
+
+  // Remember which index has focus so we can restore it
+  let focusIdx = -1, focusSel = [0, 0];
+  container.querySelectorAll('textarea').forEach((ta, i) => {
+    if (document.activeElement === ta) {
+      focusIdx = i;
+      focusSel = [ta.selectionStart, ta.selectionEnd];
+    }
+  });
+
+  container.innerHTML = '';
+  arr.forEach((text, i) => {
+    const entry = document.createElement('div');
+    entry.className = 'bullet-entry';
+
+    const head = document.createElement('div');
+    head.className = 'bullet-entry-head';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'field-label';
+    lbl.textContent = `Point ${i + 1}`;
+
+    const ta = document.createElement('textarea');
+    ta.rows  = 4;
+    ta.value = text;
+    ta.oninput = e => { arr[i] = e.target.value; render(); };
+
+    head.appendChild(lbl);
+
+    if (arr.length > 1) {
+      const rmBtn = document.createElement('button');
+      rmBtn.className = 'btn-remove';
+      rmBtn.textContent = '× Remove';
+      rmBtn.onclick = () => { arr.splice(i, 1); renderInputs(side); render(); };
+      head.appendChild(rmBtn);
+    }
+
+    entry.appendChild(head);
+    entry.appendChild(ta);
+    container.appendChild(entry);
+
+    // Restore focus
+    if (i === focusIdx) {
+      ta.focus();
+      try { ta.setSelectionRange(focusSel[0], focusSel[1]); } catch(e) {}
+    }
+  });
+}
+
+function renderAllInputs() {
+  renderInputs('left');
+  renderInputs('right');
+}
+
+function addBullet(side) {
+  const arr = side === 'left' ? leftBullets : rightBullets;
+  arr.push('');
+  renderInputs(side);
+  // Focus the new textarea
+  const container = document.getElementById(side === 'left' ? 'leftInputs' : 'rightInputs');
+  const tas = container.querySelectorAll('textarea');
+  tas[tas.length - 1].focus();
+  render();
+}
+
+// ── Font controls ─────────────────────────────────────────────
+function onAutoToggle() {
+  const isAuto = document.getElementById('autoFit').checked;
+  document.getElementById('fontRange').disabled = isAuto;
+  if (isAuto) document.getElementById('fontVal').textContent = 'auto';
+  render();
+}
+function onSlider() {
+  document.getElementById('autoFit').checked = false;
+  document.getElementById('fontRange').disabled = false;
+  render();
+}
+
+// ── Clear all ─────────────────────────────────────────────────
+function clearAll() {
+  if (!confirm('Clear all prayer points?')) return;
+  leftBullets  = ['', ''];
+  rightBullets = ['', ''];
+  document.getElementById('secTitle').value = "This Week's Prayer Points";
+  document.getElementById('autoFit').checked = true;
+  document.getElementById('fontRange').disabled = true;
+  document.getElementById('fontVal').textContent = 'auto';
+  renderAllInputs();
+  render();
+}
+
+// ── Scale slide to fit preview panel ─────────────────────────
+function scaleSlide() {
+  const panel  = document.getElementById('previewPanel');
+  const slide  = document.getElementById('slide');
+  const scaler = document.getElementById('slideScaler');
+  const sc     = Math.min((panel.clientWidth - 48) / 960, (panel.clientHeight - 48) / 540);
+  slide.style.transform = `scale(${sc})`;
+  scaler.style.width    = (960 * sc) + 'px';
+  scaler.style.height   = (540 * sc) + 'px';
+}
+window.addEventListener('resize', () => { scaleSlide(); render(); });
+
+// ── PDF tip ───────────────────────────────────────────────────
+function showPdfTip() { document.getElementById('pdfTip').style.display = 'flex'; }
+function hidePdfTip() { document.getElementById('pdfTip').style.display = 'none'; }
+function doPrint()    { hidePdfTip(); setTimeout(window.print, 120); }
+
+// ── Pre-load this week's content ──────────────────────────────
+leftBullets = [
+  "Pray for the team from *SJGC* who will be visiting the *Amazing Grace Seniors Home* this afternoon (19 July). We thank the Lord for their dedication. We pray that through them the Lord will bring his *love to the residents of AGSH*.",
+  "We continue to pray for *members of the SJGC family who are ill and in need of medical treatment*. We pray that the Lord will be close to them in this difficult time, that they will continue to experience his *comfort and mercy*. We also pray that the Lord will grant *strength and patience to their caregivers*.",
+];
+rightBullets = [
+  "As the nation approaches a *general election* and the prospect of a new government, we ask the Lord for his mercy for our country, and thank him for the years of *peace and political stability*. We pray that he will give us *leaders who have the ideas and abilities to take the nation in the right direction*.",
+  "At this time of increased *hostility between the U.S. and Iran*, we pray that the Lord will plant in the hearts of the leaders of these countries and their allies a desire for *peace*. We pray that they will turn to *negotiations and diplomacy* for a peaceful solution.",
+];
+
+// ── Boot ──────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  renderAllInputs();
+  scaleSlide();
+  render();
+});
+</script>
+</body>
+</html>
